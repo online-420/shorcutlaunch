@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>4.20 Shortcut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --ink:#16181d; --muted:#7a7f89;
+  --line:#e1e3de; --accent:#3b5bfd; --error:#d6336c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#101216; --surface:#181b21; --ink:#eceef2; --muted:#8b909b;
+    --line:#262a32; --accent:#7d93ff; --error:#ff6b9a;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+}
+main{width:100%; max-width:380px}
+h1{
+  font-family:'Bricolage Grotesque','Inter',sans-serif;
+  font-weight:700; font-size:clamp(2.4rem,9vw,3.2rem);
+  letter-spacing:-.04em; line-height:1;
+}
+.sub{color:var(--muted); margin-top:10px; font-size:.95rem}
+section{margin-top:36px}
+[hidden]{display:none!important}
+
+/* PIN */
+.pin-row{display:flex; gap:8px}
+input{
+  flex:1; min-width:0; font:inherit; font-size:1.1rem; letter-spacing:.3em;
+  padding:14px 16px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line); border-radius:12px; outline:none;
+}
+input::placeholder{letter-spacing:normal; color:var(--muted)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.btn{
+  font:inherit; font-weight:500; cursor:pointer;
+  padding:0 20px; border:0; border-radius:12px;
+  background:var(--ink); color:var(--bg);
+}
+.err{color:var(--error); font-size:.88rem; margin-top:10px; min-height:1.2em}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Daftar app */
+.apps{display:flex; flex-direction:column; gap:10px}
+.app{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 20px; text-decoration:none; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  font-family:'Bricolage Grotesque','Inter',sans-serif; font-weight:500; font-size:1.15rem;
+  transition:border-color .15s, transform .15s;
+}
+.app:hover{border-color:var(--accent); transform:translateY(-1px)}
+.app svg{width:18px; height:18px; stroke:var(--muted); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.lock{
+  margin-top:24px; background:none; border:0; cursor:pointer;
+  color:var(--muted); font:inherit; font-size:.88rem; padding:0;
+}
+.lock:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>4.20 Shortcut</h1>
+  <p class="sub" id="sub">Masukkan PIN untuk lanjut.</p>
+
+  <!-- Form PIN -->
+  <section id="gate">
+    <form id="pinForm" autocomplete="off">
+      <div class="pin-row">
+        <input id="pin" type="password" inputmode="numeric" placeholder="Access PIN" aria-label="Access PIN" autofocus>
+        <button class="btn" type="submit">Buka</button>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- Daftar web apps (muncul setelah PIN benar) -->
+  <section id="launcher" hidden>
+    <nav class="apps" id="apps"></nav>
+    <button class="lock" id="lockBtn" type="button">Kunci lagi</button>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   EDIT DI SINI
+   ============================================================ */
+
+// PIN untuk masuk
+const ACCESS_PIN = "420420";
+
+// Daftar web apps. Tambah app baru = tambah satu baris { name, url }.
+const APPS = [
+  { name: "Shipment Scanner", url: "https://online-420.github.io/scanner/" },
+  { name: "Input Retur", url: "https://online-420.github.io/retur/" },
+  // { name: "Web App 3", url: "https://example.com/app-3" },
+];
+
+// Buka link di tab baru? (true = tab baru, false = tab yang sama)
+const OPEN_IN_NEW_TAB = false;
+
+/* ============================================================
+   Di bawah ini tidak perlu diubah
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const KEY = "shortcut_unlocked";
+
+function renderApps(){
+  $("apps").innerHTML = "";
+  APPS.forEach(({name, url}) => {
+    const a = document.createElement("a");
+    a.className = "app";
+    a.href = url;
+    if (OPEN_IN_NEW_TAB){ a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    a.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+    a.firstChild.textContent = name;
+    $("apps").appendChild(a);
+  });
+}
+
+function setUnlocked(on){
+  $("gate").hidden = on;
+  $("launcher").hidden = !on;
+  $("sub").textContent = on ? "Pilih web app." : "Masukkan PIN untuk lanjut.";
+  if (on) renderApps();
+  else { $("pin").value = ""; $("pin").focus(); }
+}
+
+$("pinForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if ($("pin").value === ACCESS_PIN){
+    try { sessionStorage.setItem(KEY, "1"); } catch(_){}
+    $("err").textContent = "";
+    setUnlocked(true);
+  } else {
+    $("err").textContent = "PIN salah. Coba lagi.";
+    const f = $("pin");
+    f.value = "";
+    f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+  }
+});
+
+$("lockBtn").addEventListener("click", () => {
+  try { sessionStorage.removeItem(KEY); } catch(_){}
+  setUnlocked(false);
+});
+
+try { if (sessionStorage.getItem(KEY) === "1") setUnlocked(true); } catch(_){}
+</script>
+</body>
+</html>
